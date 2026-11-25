@@ -4,25 +4,17 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        $user = $request->user();
-
-        // 1. Belum login? Arahkan ke halaman login
-        if (! $user) {
-            return redirect()->route('login');
+        if (!Auth::check() || !in_array(Auth::user()->role, $roles)) {
+            abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
         }
 
-        // 2. Sudah login, tapi perannya tidak ada di daftar? Tolak
-        if (! $user->hasRole(...$roles)) {
-            abort(403, 'Akses ditolak. Peran Anda tidak diizinkan mengakses halaman ini.');
-        }
-
-        // 3. Lolos: lanjut ke controller
         return $next($request);
     }
 }

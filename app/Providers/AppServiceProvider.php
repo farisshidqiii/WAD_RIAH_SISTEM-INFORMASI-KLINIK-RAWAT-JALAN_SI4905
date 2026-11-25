@@ -8,19 +8,19 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /**
+     * Register any application services.
+     */
     public function register(): void
     {
         //
     }
 
+    /**
+     * Bootstrap any application services.
+     */
     public function boot(): void
-{
-    Gate::define('lihat-kontak-dokter', function (User $user) {
-        return $user->hasRole('admin', 'staff', 'pasien');
-    });
-
-    Gate::define('kelola-dokter', function (User $user) {
-        return $user->hasRole('admin', 'staff');
-    });
-}
+    {
+        Gate::define('lihat-laporan', fn (User $user) => $user->hasRole('admin'));
+    }
 }

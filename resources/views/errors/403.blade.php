@@ -1,27 +1,25 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>403 - Akses Ditolak</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #eef2f3; color: #2c3e50;
+               display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .box { background: #fff; padding: 48px 56px; border-radius: 12px; text-align: center;
+               box-shadow: 0 2px 12px rgba(0,0,0,.08); max-width: 440px; }
+        h1 { font-size: 72px; margin: 0; color: #2f4f4f; }
+        p { margin: 12px 0 28px; }
+        a { display: inline-block; padding: 10px 24px; background: #2f4f4f; color: #fff;
+            text-decoration: none; border-radius: 8px; }
+    </style>
 </head>
-<body class="bg-light d-flex align-items-center justify-content-center vh-100">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-5">
-                <div class="card shadow-sm p-4 text-center">
-                    <h1 class="display-1 fw-bold text-danger">403</h1>
-                    <h4 class="mb-3">Akses Ditolak</h4>
-                    <p class="text-muted mb-4">
-                        {{ $exception->getMessage() ?: 'Anda tidak memiliki hak akses untuk membuka halaman atau melakukan tindakan ini.' }}
-                    </p>
-                    <div>
-                        <a href="{{ route('dokter.index') }}" class="btn btn-primary">Kembali ke Data Dokter</a>
-                    </div>
-                </div>
-            </div>
-        </div>
+<body>
+    <div class="box">
+        <h1>403</h1>
+        <p>{{ $exception->getMessage() ?: 'Anda tidak memiliki hak akses.' }}</p>
+        <a href="{{ url()->previous() }}">Kembali</a>
     </div>
 </body>
 </html>

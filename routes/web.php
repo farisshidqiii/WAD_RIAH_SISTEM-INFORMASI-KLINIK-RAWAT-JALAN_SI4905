@@ -1,32 +1,52 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\DokterController;
+use App\Http\Controllers\PasienController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [DokterController::class, 'index'])->name('dokter.index');
+// Publik: boleh dibuka tanpa login
+Route::get('/', [PasienController::class, 'index'])->name('home');
+Route::post('/pasien', [PasienController::class, 'store'])->name('pasien.store');
+Route::get('/daftar-pasien', [PasienController::class, 'daftar'])->name('pasien.daftar');
 
-//Belum login
+// Hanya untuk yang BELUM login (halaman login)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
 });
 
-// Sudah login
+// Hanya untuk yang SUDAH login
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Tambah dan edit data untuk admin dan staff
-    Route::middleware('role:admin,staff')->group(function () {
-        Route::get('/dokter/tambah', [DokterController::class, 'create'])->name('dokter.tambah');
-        Route::post('/dokter', [DokterController::class, 'store'])->name('dokter.store');
-        Route::get('/dokter/{dokter}/edit', [DokterController::class, 'edit'])->name('dokter.edit') ->can('update', 'dokter');;    
-        Route::put('/dokter/{dokter}', [DokterController::class, 'update'])->name('dokter.update') ->can('update', 'dokter');;
+    // Gate: halaman laporan hanya untuk yang lolos 'lihat-laporan' (admin)
+    Route::get('/laporan', function () {
+        return view('laporan');
+    })->can('lihat-laporan')->name('laporan.index');
+
+    // Di dalam auth: dibatasi lagi berdasarkan peran + Policy
+    Route::middleware('role:admin,petugas')->group(function () {
+        Route::get('/pasien/{pasien}/edit', [PasienController::class, 'edit'])
+            ->name('pasien.edit')
+            ->can('update', 'pasien');
+        Route::put('/pasien/{pasien}', [PasienController::class, 'update'])
+            ->name('pasien.update')
+            ->can('update', 'pasien');
     });
 
-    // hapus data untuk admin
-    Route::delete('/dokter/{dokter}', [DokterController::class, 'destroy'])
-        ->name('dokter.destroy')
+    // Hanya admin
+    Route::delete('/pasien/{pasien}', [PasienController::class, 'destroy'])
+        ->name('pasien.destroy')
         ->middleware('role:admin')
-        ->can('kelola-dokter');
+        ->can('delete', 'pasien');
 });
+
+Route::get('/tes-koneksi', function () {
+    try {
+        DB::connection()->getPdo();
+        return 'DB berhasil connect!';
+    } catch (\Exception $e) {
+        return 'DB gagal connect: ' . $e->getMessage();
+    }
+})->withoutMiddleware('web');
