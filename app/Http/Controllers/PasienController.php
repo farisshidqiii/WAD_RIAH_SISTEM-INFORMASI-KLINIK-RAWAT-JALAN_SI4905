@@ -16,9 +16,10 @@ class PasienController extends Controller
     }
 
     // Halaman beranda + form tambah
+// Halaman daftar pasien
     public function index()
     {
-        return view('pasien.index');
+        return $this->daftar();
     }
 
     // Create: simpan pasien baru

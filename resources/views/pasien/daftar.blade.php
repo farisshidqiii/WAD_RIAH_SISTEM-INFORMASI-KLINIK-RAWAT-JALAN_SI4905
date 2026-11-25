@@ -9,21 +9,24 @@
                 <h1 class="h3 fw-bold mb-1">Daftar Pasien</h1>
                 <p class="text-muted mb-0">Rekapitulasi data pasien yang tersimpan di sistem.</p>
             </div>
-            <a href="{{ route('home') }}#form-pasien" class="btn btn-primary-custom">+ Tambah Pasien</a>
+            
+            @can('kelola-pasien')
+                <a href="{{ route('pasien.form') }}" class="btn btn-primary-custom">+ Tambah Pasien</a>
+            @endcan
         </div>
 
         <div class="table-responsive bg-white p-3 border rounded-1">
             <table class="table table-bordered table-striped align-middle mb-0">
-                <thead class="table-light">
+                <thead style="background-color: #2f4f4f; color: white;">
                     <tr>
                         <th scope="col" class="text-center" style="width: 5%;">No</th>
                         <th scope="col" style="width: 18%;">No. Rekam Medis</th>
                         <th scope="col" style="width: 25%;">Nama Pasien</th>
                         <th scope="col" style="width: 22%;">Domisili</th>
                         <th scope="col" style="width: 15%;">Kontak Darurat</th>
-                        @auth
+                        @can('kelola-pasien')
                             <th scope="col" class="text-center" style="width: 15%;">Aksi</th>
-                        @endauth
+                        @endcan
                     </tr>
                 </thead>
                 <tbody>
@@ -34,30 +37,25 @@
                             <td>{{ $item->Profil_Pasien }}</td>
                             <td>{{ $item->Domisili_Pasien }}</td>
                             <td>{{ $item->Kontak_Darurat_Pasien }}</td>
-                            @auth
+                            @can('kelola-pasien')
                                 <td class="text-center">
-                                    @can('update', $item)
-                                        <a href="{{ route('pasien.edit', $item) }}"
-                                            class="btn btn-sm btn-warning me-1">Edit</a>
-                                    @endcan
+                                    <a href="{{ route('pasien.edit', $item) }}" class="btn btn-sm btn-warning me-1">Edit</a>
 
-                                    @can('delete', $item)
-                                        <form action="{{ route('pasien.destroy', $item) }}" method="POST"
-                                            class="d-inline"
-                                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus data pasien ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                                        </form>
-                                    @endcan
+                                    <form action="{{ route('pasien.destroy', $item) }}" method="POST"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus data pasien ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                                    </form>
                                 </td>
-                            @endauth
+                            @endcan
                         </tr>
                     @endforeach
 
                     @if ($pasien->isEmpty())
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">Belum ada data pasien.</td>
+                            <td colspan="{{ Gate::allows('kelola-pasien') ? 6 : 5 }}" class="text-center text-muted py-4">Belum ada data pasien.</td>
                         </tr>
                     @endif
                 </tbody>
@@ -66,7 +64,7 @@
 
         @guest
             <p class="text-muted small mt-3 mb-0">
-                Ingin mengubah atau menghapus data? <a href="{{ route('login') }}">Login</a> terlebih dahulu.
+                Ingin menambah, mengubah, atau menghapus data? <a href="{{ route('login') }}">Login</a> terlebih dahulu.
             </p>
         @endguest
     </main>

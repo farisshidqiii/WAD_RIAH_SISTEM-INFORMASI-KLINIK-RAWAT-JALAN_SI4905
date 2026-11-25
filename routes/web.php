@@ -1,52 +1,47 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasienController;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DokterController;
+use App\Http\Controllers\RuangPoliController;
+use App\Http\Controllers\obatController;
 
-// Publik: boleh dibuka tanpa login
-Route::get('/', [PasienController::class, 'index'])->name('home');
-Route::post('/pasien', [PasienController::class, 'store'])->name('pasien.store');
-Route::get('/daftar-pasien', [PasienController::class, 'daftar'])->name('pasien.daftar');
+Route::get('/', function () {
+    return view('welcome');
+})->name('home');
 
-// Hanya untuk yang BELUM login (halaman login)
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
-});
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/logout', fn () => redirect('/'));
 
-// Hanya untuk yang SUDAH login
-Route::middleware('auth')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/pasien', [PasienController::class, 'index'])->name('pasien.index');
+Route::get('/pasien/daftar', [PasienController::class, 'index'])->name('pasien.daftar');
+Route::get('/dokter', [DokterController::class, 'index'])->name('dokter.index');
+Route::get('/ruang-poli', [RuangPoliController::class, 'index'])->name('ruang-poli.index');
+Route::get('/ruangan', [RuangPoliController::class, 'index'])->name('ruangan.index');
+Route::get('/obat', [obatController::class, 'index'])->name('obat.index');
 
-    // Gate: halaman laporan hanya untuk yang lolos 'lihat-laporan' (admin)
-    Route::get('/laporan', function () {
-        return view('laporan');
-    })->can('lihat-laporan')->name('laporan.index');
+Route::middleware(['auth'])->group(function () {
 
-    // Di dalam auth: dibatasi lagi berdasarkan peran + Policy
-    Route::middleware('role:admin,petugas')->group(function () {
-        Route::get('/pasien/{pasien}/edit', [PasienController::class, 'edit'])
-            ->name('pasien.edit')
-            ->can('update', 'pasien');
-        Route::put('/pasien/{pasien}', [PasienController::class, 'update'])
-            ->name('pasien.update')
-            ->can('update', 'pasien');
+    Route::middleware(['can:kelola-pasien'])->group(function () {
+        Route::get('/pasien/tambah', function () {
+            return view('pasien.index');
+        })->name('pasien.form');
+        Route::resource('pasien', PasienController::class)->except(['index', 'show']);
     });
 
-    // Hanya admin
-    Route::delete('/pasien/{pasien}', [PasienController::class, 'destroy'])
-        ->name('pasien.destroy')
-        ->middleware('role:admin')
-        ->can('delete', 'pasien');
-});
+    Route::middleware(['can:kelola-dokter'])->group(function () {
+        Route::get('/dokter/tambah', [DokterController::class, 'create'])->name('dokter.tambah');
+        Route::resource('dokter', DokterController::class)->except(['index', 'show']);
+    });
 
-Route::get('/tes-koneksi', function () {
-    try {
-        DB::connection()->getPdo();
-        return 'DB berhasil connect!';
-    } catch (\Exception $e) {
-        return 'DB gagal connect: ' . $e->getMessage();
-    }
-})->withoutMiddleware('web');
+    Route::middleware(['can:kelola-ruangan'])->group(function () {
+        Route::resource('ruang-poli', RuangPoliController::class)->except(['index', 'show']);
+    });
+
+    Route::middleware(['can:kelola-obat'])->group(function () {
+        Route::resource('obat', obatController::class)->except(['index', 'show']);
+    });
+});

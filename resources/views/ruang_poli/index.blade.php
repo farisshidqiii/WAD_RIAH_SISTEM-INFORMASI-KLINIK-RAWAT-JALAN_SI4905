@@ -1,76 +1,64 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Ruang Poliklinik</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+@extends('layouts.app')
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-dark bg-primary shadow-sm mb-4">
-        <div class="container">
-            <span class="navbar-brand mb-0 h1">Klinik Rawat Jalan - Poliklinik</span>
-        </div>
-    </nav>
+@section('title', 'Daftar Ruang Poliklinik')
 
-    <!-- Main Content -->
-    <div class="container">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                <h4 class="mb-0 text-primary">Daftar Ruang Poliklinik & Inventaris</h4>
-                <a href="{{ route('ruang-poli.create') }}" class="btn btn-primary">+ Tambah Ruangan</a>
+@section('content')
+    <main class="container py-5">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Daftar Ruang Poliklinik &amp; Inventaris</h1>
+                <p class="text-muted mb-0">Rekapitulasi data ruang poliklinik dan inventaris alat medis.</p>
             </div>
-            <div class="card-body">
-                
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                @endif
-
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>No</th>
-                                <th>Nama Ruangan Poli</th>
-                                <th>Lokasi Gedung</th>
-                                <th>Inventaris Alat Medis</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($ruangPolis as $index => $poli)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>{{ $poli->nama_poli }}</td>
-                                    <td>{{ $poli->lokasi_gedung }}</td>
-                                    <td>{{ $poli->alat_medis }}</td>
-                                    <td>
-                                        <a href="{{ route('ruang-poli.edit', $poli->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                        <form action="{{ route('ruang-poli.destroy', $poli->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">Belum ada data ruangan poli.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-            </div>
+            @can('kelola-ruangan')
+                <a href="{{ route('ruang-poli.create') }}" class="btn btn-primary-custom">+ Tambah Ruangan</a>
+            @endcan
         </div>
-    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+        <div class="table-responsive bg-white p-3 border rounded-1">
+            <table class="table table-bordered table-striped align-middle mb-0">
+                <thead style="background-color: #2f4f4f; color: white;">
+                    <tr>
+                        <th class="text-center" style="width: 5%;">No</th>
+                        <th>Nama Ruangan Poli</th>
+                        <th>Lokasi Gedung</th>
+                        <th>Inventaris Alat Medis</th>
+                        @can('kelola-ruangan')
+                            <th class="text-center" style="width: 15%;">Aksi</th>
+                        @endcan
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($ruangPolis as $index => $poli)
+                        <tr>
+                            <td class="text-center">{{ $index + 1 }}</td>
+                            <td>{{ $poli->nama_poli }}</td>
+                            <td>{{ $poli->lokasi_gedung }}</td>
+                            <td>{{ $poli->alat_medis }}</td>
+                            @can('kelola-ruangan')
+                                <td class="text-center">
+                                    <a href="{{ route('ruang-poli.edit', $poli->id) }}" class="btn btn-warning btn-sm me-1">Edit</a>
+                                    <form action="{{ route('ruang-poli.destroy', $poli->id) }}" method="POST" class="d-inline"
+                                        onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                    </form>
+                                </td>
+                            @endcan
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="{{ Gate::allows('kelola-ruangan') ? 5 : 4 }}" class="text-center text-muted py-4">Belum ada data ruangan poli.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @guest
+            <p class="text-muted small mt-3 mb-0">
+                Ingin menambah, mengubah, atau menghapus data? <a href="{{ route('login') }}">Login</a> terlebih dahulu.
+            </p>
+        @endguest
+    </main>
+@endsection

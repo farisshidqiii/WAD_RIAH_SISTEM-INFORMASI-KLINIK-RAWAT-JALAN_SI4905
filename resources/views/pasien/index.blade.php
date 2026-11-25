@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda')
+@section('title', 'Daftar Pasien')
 
 @section('content')
     <section class="hero-section">
@@ -14,7 +14,12 @@
                         medis, nama, domisili, hingga kontak darurat. Data dapat ditambah, dilihat, diubah, dan
                         dihapus oleh petugas yang sudah login.
                     </p>
-                    <a href="#form-pasien" class="btn btn-primary-custom px-4 py-2">Tambah Data Pasien</a>
+
+                    @auth
+                        <a href="#form-pasien" class="btn btn-primary-custom px-4 py-2">Tambah Data Pasien</a>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-outline-secondary px-4 py-2">Login untuk Kelola Data</a>
+                    @endauth
                 </div>
                 <div class="col-md-5 text-center">
                     <svg viewBox="0 0 120 120" width="180" height="180" role="img" aria-label="Ikon medis">
@@ -27,5 +32,11 @@
         </div>
     </section>
 
-    @include('pasien.form')
+    {{-- Formulir Tambah/Edit hanya muncul setelah login --}}
+    @auth
+        @include('pasien.form')
+    @endauth
+
+    {{-- Jika tabel daftar pasien ada di file terpisah (misal pasien.table), panggil di sini di luar @auth --}}
+    {{-- @include('pasien.table') --}}
 @endsection
