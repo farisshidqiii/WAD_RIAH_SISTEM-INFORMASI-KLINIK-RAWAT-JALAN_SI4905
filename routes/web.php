@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasienController;
+use App\Http\Controllers\WilayahController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PasienController::class, 'index'])->name('home');
 Route::post('/pasien', [PasienController::class, 'store'])->name('pasien.store');
 Route::get('/daftar-pasien', [PasienController::class, 'daftar'])->name('pasien.daftar');
+Route::get('/wilayah', [WilayahController::class, 'index'])->name('wilayah.index');
 
 // Hanya untuk yang BELUM login (halaman login)
 Route::middleware('guest')->group(function () {
